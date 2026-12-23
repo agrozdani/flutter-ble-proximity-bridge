@@ -148,74 +148,83 @@ class _LogScreenState extends State<LogScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SegmentedButton<LogLevel>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final level in LogLevel.values)
-                      ButtonSegment(value: level, label: Text(level.letter)),
-                  ],
-                  selected: {_minLevel},
-                  onSelectionChanged: (selection) =>
-                      _setFilter(() => _minLevel = selection.first),
-                ),
-                SegmentedButton<_Origin>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: _Origin.all, label: Text('All')),
-                    ButtonSegment(value: _Origin.dart, label: Text('Dart')),
-                    ButtonSegment(value: _Origin.native, label: Text('Native')),
-                  ],
-                  selected: {_origin},
-                  onSelectionChanged: (selection) =>
-                      _setFilter(() => _origin = selection.first),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-            child: TextField(
-              decoration: const InputDecoration(
-                isDense: true,
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Filter (peer id, component, text)',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (value) => _setFilter(() => _query = value),
-            ),
-          ),
-          if (file != null)
+      // In landscape, clear of the camera cutout (the sides only: the list
+      // pads its own end for the home indicator).
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(
+          children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                'File: $file',
-                style: theme.textTheme.bodySmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SegmentedButton<LogLevel>(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final level in LogLevel.values)
+                        ButtonSegment(value: level, label: Text(level.letter)),
+                    ],
+                    selected: {_minLevel},
+                    onSelectionChanged: (selection) =>
+                        _setFilter(() => _minLevel = selection.first),
+                  ),
+                  SegmentedButton<_Origin>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: _Origin.all, label: Text('All')),
+                      ButtonSegment(value: _Origin.dart, label: Text('Dart')),
+                      ButtonSegment(
+                        value: _Origin.native,
+                        label: Text('Native'),
+                      ),
+                    ],
+                    selected: {_origin},
+                    onSelectionChanged: (selection) =>
+                        _setFilter(() => _origin = selection.first),
+                  ),
+                ],
               ),
             ),
-          const Divider(height: 8),
-          Expanded(
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _onScroll,
-              child: ListView.builder(
-                controller: _scroll,
-                itemCount: records.length,
-                itemBuilder: (context, index) =>
-                    _LogLineTile(record: records[index]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: TextField(
+                decoration: const InputDecoration(
+                  isDense: true,
+                  prefixIcon: Icon(Icons.search),
+                  hintText: 'Filter (peer id, component, text)',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) => _setFilter(() => _query = value),
               ),
             ),
-          ),
-        ],
+            if (file != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'File: $file',
+                  style: theme.textTheme.bodySmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            const Divider(height: 8),
+            Expanded(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: ListView.builder(
+                  controller: _scroll,
+                  itemCount: records.length,
+                  itemBuilder: (context, index) =>
+                      _LogLineTile(record: records[index]),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

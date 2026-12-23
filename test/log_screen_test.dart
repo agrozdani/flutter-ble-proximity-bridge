@@ -132,6 +132,28 @@ void main() {
     expectAtEnd(tester);
   });
 
+  testWidgets('in landscape nothing sits under the camera cutout', (
+    tester,
+  ) async {
+    // An iPhone 17 Pro in landscape.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(874, 402);
+    const padding = FakeViewPadding(left: 62, right: 62, bottom: 20);
+    tester.view.padding = padding;
+    tester.view.viewPadding = padding;
+    addTearDown(tester.view.reset);
+    log(50);
+    await open(tester);
+    for (final finder in [
+      find.byType(TextField),
+      find.byType(SelectableText).last,
+    ]) {
+      final rect = tester.getRect(finder);
+      expect(rect.left, greaterThanOrEqualTo(62), reason: '$finder');
+      expect(rect.right, lessThanOrEqualTo(874 - 62), reason: '$finder');
+    }
+  });
+
   // Last: its long lines would leave every later test with an uneven list.
   testWidgets('opens at the last line, also when later lines are longer', (
     tester,
