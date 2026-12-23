@@ -308,12 +308,13 @@ treatment, including the ordering analysis, is in
 | iPhone | iOS 15.5+ | ✅ yes | ✅ yes |
 | iOS simulator | — | ❌ no Bluetooth at all | ✅ yes |
 
-Toolchain: a recent **Flutter 3.x** (Dart SDK `^3.12.0`; the iOS integration
-uses the `FlutterImplicitEngineDelegate` scene lifecycle, available since
-Flutter 3.38), Xcode 26 or later (builds with Xcode 27) / CocoaPods for iOS,
-Android Studio / SDK for Android (SDK Platform 37 installed;
-`permission_handler` requires `compileSdk 37`, which in turn needs AGP 9.1.1+
-and therefore Gradle 9.3.1+).
+Toolchain: **Flutter 3.50 or later** (Dart SDK `^3.14.0`; the Material widgets
+come from the `material_ui` package, which replaces the deprecated
+`package:flutter/material.dart`), Xcode 26 or later (builds with Xcode 27) /
+CocoaPods for iOS, Android Studio / SDK for Android (SDK Platform 37
+installed; `permission_handler` requires `compileSdk 37`). The project builds with AGP
+9.3.1 and Gradle 9.5.0, the oldest versions Flutter 3.50 accepts without a
+deprecation warning.
 
 ```bash
 flutter pub get

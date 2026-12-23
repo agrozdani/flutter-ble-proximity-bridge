@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// On an iOS device, `flutter run` drops a console line that matches this
-/// pattern (flutter_tools 3.47.9, `IOSCoreDeviceControl._ignorePatterns` in
+/// pattern (flutter_tools 3.50.4, `IOSCoreDeviceControl._ignorePatterns` in
 /// packages/flutter_tools/lib/src/ios/core_devices.dart). BridgeLog writes
 /// its lines to stderr there because os_log's mirror copies match it
 /// (docs/logging.md, "How native lines reach `flutter run`"), so our own
@@ -63,9 +63,8 @@ void main() {
     final text = source.readAsStringSync();
     final start = text.indexOf('_ignorePatterns = <Pattern>[');
     expect(start, isNot(-1), reason: '_ignorePatterns not found');
-    final match = RegExp(
-      r"RegExp\(\s*r'([^']*)'",
-    ).firstMatch(text.substring(start));
+    final match = RegExp(r"RegExp\(\s*r'([^']*)'")
+        .firstMatch(text.substring(start));
     expect(match, isNotNull, reason: 'no RegExp in _ignorePatterns');
     expect(
       match!.group(1),

@@ -542,9 +542,8 @@ Future<void> _mergeCommand(_Options options) async {
     final split = argument.indexOf('=');
     final label = split > 0
         ? argument.substring(0, split)
-        : File(
-            argument,
-          ).uri.pathSegments.last.replaceAll(RegExp(r'\.(log|txt)$'), '');
+        : File(argument).uri.pathSegments.last
+              .replaceAll(RegExp(r'\.(log|txt)$'), '');
     inputs.add((label, split > 0 ? argument.substring(split + 1) : argument));
   }
   final out = options.out;
@@ -712,9 +711,9 @@ void mergeLogs(List<(String, String)> inputs, LogLevel level, StringSink out) {
 
 Future<void> _logcat(_Options options) async {
   final adb = _adbPath() ?? (throw _ToolError('adb not found'));
-  final devices = (await _select(
-    options,
-  )).where((device) => device.kind == _Kind.android).toList();
+  final devices = (await _select(options))
+      .where((device) => device.kind == _Kind.android)
+      .toList();
   if (devices.length != 1) {
     throw _ToolError(
       devices.isEmpty
@@ -785,9 +784,9 @@ Future<void> _logcat(_Options options) async {
 // ----- Live: iOS file polling ------------------------------------------------------
 
 Future<void> _follow(_Options options) async {
-  final devices = (await _select(
-    options,
-  )).where((device) => device.kind != _Kind.android).toList();
+  final devices = (await _select(options))
+      .where((device) => device.kind != _Kind.android)
+      .toList();
   if (devices.length != 1) {
     throw _ToolError(
       devices.isEmpty
