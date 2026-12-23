@@ -448,15 +448,27 @@ radio:
   out where its cards do not fit (a phone in landscape, a tablet with its
   keyboard up, an accessibility text size): nothing overflows, Start and the
   peer list can be scrolled to, and the end of a long list stays above the
-  home indicator. Peer tiles fit at iOS's first and largest accessibility
-  text sizes.
+  home indicator. In landscape nothing sits under the camera cutout. Peer
+  tiles fit at iOS's first and largest accessibility text sizes.
+- [`log_screen_test.dart`](test/log_screen_test.dart) covers when the Logs
+  screen follows new lines and when it leaves the reader alone: scrolling back
+  stops following, a new line does not interrupt a drag, a changed filter keeps
+  the newest line in view, and the last line shows whatever the lines before it
+  look like.
 - [`bridge_event_test.dart`](test/bridge_event_test.dart) covers event decoding
   and its edge cases — including integer-typed measurements being widened to
   `double` (defensive: the codec itself preserves native `Double`s).
+- [`proximity_event_channel_test.dart`](test/proximity_event_channel_test.dart)
+  checks that an event native sent as Dart unsubscribed does not turn up in the
+  next session.
 - [`log_test.dart`](test/log_test.dart) pins the log line format shared with
   the native loggers and `tool/devlogs.dart`: formatting, finding a line
   behind the prefixes logcat and `flutter run` add, peer ids in hex, and
   level filtering.
+- [`devlogs_merge_test.dart`](test/devlogs_merge_test.dart) covers
+  `tool/devlogs.dart merge`, and
+  [`flutter_tools_console_filter_test.dart`](test/flutter_tools_console_filter_test.dart)
+  checks that our lines pass the console filter of the installed Flutter SDK.
 
 The native tests cover the native logic that needs no radio either, with the
 same cases on both platforms:
