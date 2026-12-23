@@ -26,13 +26,16 @@ class _LogScreenState extends State<LogScreen> {
   _Origin _origin = _Origin.all;
   String _query = '';
   bool _follow = true;
+
+  /// From the start of a drag until the list has come to rest after it.
+  bool _userScrolling = false;
   Timer? _refresh;
 
   @override
   void initState() {
     super.initState();
     Log.buffer.addListener(_onNewLines);
-    _jumpToEndAfterFrame();
+    _followEnd();
   }
 
   @override
@@ -49,16 +52,52 @@ class _LogScreenState extends State<LogScreen> {
       _refresh = null;
       if (!mounted) return;
       setState(() {});
-      if (_follow) _jumpToEndAfterFrame();
+      _followEnd();
     });
   }
 
-  void _jumpToEndAfterFrame() {
+  /// Shows the newest line once the next frame is laid out, while following.
+  ///
+  /// The list only knows the height of the lines it has laid out and
+  /// estimates the rest, so where the later lines are longer than the
+  /// earlier ones, one jump ends short of the last line. Each jump lays out
+  /// more of them: repeat until it lands ([attempts] is only a backstop).
+  void _followEnd({int attempts = 10}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) {
-        _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      }
+      if (!mounted || !_follow || !_scroll.hasClients) return;
+      // A jump would end the drag; _onScroll catches up when it is over.
+      if (_userScrolling) return;
+      final position = _scroll.position;
+      if (position.pixels == position.maxScrollExtent) return;
+      position.jumpTo(position.maxScrollExtent);
+      if (attempts > 1) _followEnd(attempts: attempts - 1);
     });
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification is ScrollStartNotification) {
+      // Jumps have no drag details.
+      _userScrolling = notification.dragDetails != null;
+    } else if (notification is ScrollEndNotification) {
+      if (_userScrolling) {
+        _userScrolling = false;
+        _followEnd();
+      }
+    } else if (notification is ScrollUpdateNotification &&
+        _follow &&
+        notification.metrics.extentAfter > 40 &&
+        _scroll.position.userScrollDirection == ScrollDirection.forward) {
+      // Scrolling back to read stops following. Checked on every movement:
+      // when a drag begins, the list is still at its end.
+      setState(() => _follow = false);
+    }
+    return false;
+  }
+
+  /// Applies a filter [change]; the list it leaves can be longer.
+  void _setFilter(VoidCallback change) {
+    setState(change);
+    _followEnd();
   }
 
   List<LogRecord> _visible() {
@@ -96,7 +135,10 @@ class _LogScreenState extends State<LogScreen> {
             icon: Icon(_follow ? Icons.pause : Icons.vertical_align_bottom),
             onPressed: () {
               setState(() => _follow = !_follow);
-              if (_follow) _jumpToEndAfterFrame();
+              // Ends a fling that is still scrolling back, which would stop
+              // following again.
+              if (_follow) _scroll.jumpTo(_scroll.offset);
+              _followEnd();
             },
           ),
           IconButton(
@@ -106,82 +148,83 @@ class _LogScreenState extends State<LogScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SegmentedButton<LogLevel>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final level in LogLevel.values)
-                      ButtonSegment(value: level, label: Text(level.letter)),
-                  ],
-                  selected: {_minLevel},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _minLevel = selection.first),
-                ),
-                SegmentedButton<_Origin>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: _Origin.all, label: Text('All')),
-                    ButtonSegment(value: _Origin.dart, label: Text('Dart')),
-                    ButtonSegment(value: _Origin.native, label: Text('Native')),
-                  ],
-                  selected: {_origin},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _origin = selection.first),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-            child: TextField(
-              decoration: const InputDecoration(
-                isDense: true,
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Filter (peer id, component, text)',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (value) => setState(() => _query = value),
-            ),
-          ),
-          if (file != null)
+      // In landscape, clear of the camera cutout (the sides only: the list
+      // pads its own end for the home indicator).
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(
+          children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                'File: $file',
-                style: theme.textTheme.bodySmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SegmentedButton<LogLevel>(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final level in LogLevel.values)
+                        ButtonSegment(value: level, label: Text(level.letter)),
+                    ],
+                    selected: {_minLevel},
+                    onSelectionChanged: (selection) =>
+                        _setFilter(() => _minLevel = selection.first),
+                  ),
+                  SegmentedButton<_Origin>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: _Origin.all, label: Text('All')),
+                      ButtonSegment(value: _Origin.dart, label: Text('Dart')),
+                      ButtonSegment(
+                        value: _Origin.native,
+                        label: Text('Native'),
+                      ),
+                    ],
+                    selected: {_origin},
+                    onSelectionChanged: (selection) =>
+                        _setFilter(() => _origin = selection.first),
+                  ),
+                ],
               ),
             ),
-          const Divider(height: 8),
-          Expanded(
-            child: NotificationListener<UserScrollNotification>(
-              // Scrolling back to read stops following.
-              onNotification: (notification) {
-                if (_follow &&
-                    notification.metrics.extentAfter > 40 &&
-                    notification.direction != ScrollDirection.idle) {
-                  setState(() => _follow = false);
-                }
-                return false;
-              },
-              child: ListView.builder(
-                controller: _scroll,
-                itemCount: records.length,
-                itemBuilder: (context, index) =>
-                    _LogLineTile(record: records[index]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              child: TextField(
+                decoration: const InputDecoration(
+                  isDense: true,
+                  prefixIcon: Icon(Icons.search),
+                  hintText: 'Filter (peer id, component, text)',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (value) => _setFilter(() => _query = value),
               ),
             ),
-          ),
-        ],
+            if (file != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'File: $file',
+                  style: theme.textTheme.bodySmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            const Divider(height: 8),
+            Expanded(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: _onScroll,
+                child: ListView.builder(
+                  controller: _scroll,
+                  itemCount: records.length,
+                  itemBuilder: (context, index) =>
+                      _LogLineTile(record: records[index]),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:ble_proximity_bridge/src/models/peer.dart';
 import 'package:ble_proximity_bridge/src/providers/peers_provider.dart';
 import 'package:ble_proximity_bridge/src/ui/home_screen.dart';
 import 'package:ble_proximity_bridge/src/ui/peer_tile.dart';
+import 'package:ble_proximity_bridge/src/ui/status_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -181,6 +182,36 @@ void main() {
       ),
     );
     expect(last.bottom, lessThanOrEqualTo(screen.height - 34));
+    await close(tester);
+  });
+
+  testWidgets('in landscape nothing sits under the camera cutout', (
+    tester,
+  ) async {
+    // An iPhone 17 Pro in landscape: 62 px on both sides, 20 px at the
+    // bottom. The status and color rows used to start 28 px from the edge.
+    const screen = Size(874, 402);
+    final errors = await layOut(
+      tester,
+      screen,
+      padding: const FakeViewPadding(left: 62, right: 62, bottom: 20),
+    );
+    expect(errors, isEmpty);
+    await listPeers(tester, 1);
+
+    void expectClear(Finder finder) {
+      final rect = tester.getRect(finder);
+      expect(rect.left, greaterThanOrEqualTo(62), reason: '$finder');
+      expect(rect.right, lessThanOrEqualTo(874 - 62), reason: '$finder');
+    }
+
+    expectClear(find.text('Your broadcast'));
+    expectClear(find.byType(StatusPicker));
+    expectClear(find.byType(SwitchListTile));
+    await tester.scrollUntilVisible(find.byType(PeerTile), 100);
+    await tester.pump();
+    expectClear(find.text('Nearby peers (1)'));
+    expectClear(find.byType(PeerTile));
     await close(tester);
   });
 }

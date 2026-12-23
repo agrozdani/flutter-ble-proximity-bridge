@@ -400,8 +400,11 @@ development-signed build.
 
 **In the app.** The Logs screen shows the last 5000 lines from both sides,
 filterable by level, origin and text, with a button to copy what is shown
-(on iOS, Universal Clipboard pastes it on the Mac). Use it when the phones
-are away from the computer, e.g. for distance tests.
+(on iOS, Universal Clipboard pastes it on the Mac). It follows new lines
+until you scroll back; the button at the top (pause / arrow down) stops and
+resumes following. Once the 5000 lines are full, every new line drops the
+oldest, so the list still moves up while you read back. Use it when the
+phones are away from the computer, e.g. for distance tests.
 
 ## Debugging playbook
 
