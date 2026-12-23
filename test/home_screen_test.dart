@@ -4,9 +4,9 @@ import 'package:ble_proximity_bridge/src/models/peer.dart';
 import 'package:ble_proximity_bridge/src/providers/peers_provider.dart';
 import 'package:ble_proximity_bridge/src/ui/home_screen.dart';
 import 'package:ble_proximity_bridge/src/ui/peer_tile.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The home screen on screens its cards do not fit: what does not fit
 /// scrolls, and Start/Stop and the peer list can always be reached.

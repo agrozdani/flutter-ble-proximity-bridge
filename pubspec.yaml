@@ -8,14 +8,15 @@ publish_to: 'none'
 version: 1.0.0+3
 
 environment:
-  sdk: ^3.12.0
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^2.0.0
-  flutter_riverpod: ^3.4.3
-  permission_handler: ^13.0.2
+  flutter_riverpod: ^3.5.0
+  permission_handler: ^13.1.1
+  material_ui: ^1.14.0
   device_info_plus: ^13.3.0
 
 dev_dependencies:
