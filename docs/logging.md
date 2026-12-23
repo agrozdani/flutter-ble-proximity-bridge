@@ -66,7 +66,7 @@ native one at a time as they are logged, not batched, so in the file they
 sit next to the native lines of the calls they describe.
 
 **How native lines reach `flutter run`**, from the Flutter tool's source
-(`flutter_tools` 3.47):
+(`flutter_tools` 3.50.4):
 
 - Android: the tool shows every logcat line from the app's process, so
   `BPB` lines appear on their own. It learns the process id only once it
@@ -82,7 +82,8 @@ sit next to the native lines of the calls they describe.
   viewer hold it as one line.
 - iOS device (iOS 17 or later), Xcode 26 or later, debug and profile: the
   tool launches the app with `xcrun devicectl device process launch
-  --console --environment-variables {"OS_ACTIVITY_DT_MODE": "enable"}` (in
+  --terminate-existing --console --environment-variables
+  {"OS_ACTIVITY_DT_MODE": "enable"}` (in
   debug, and in profile with `--ios-profile-debugger`, also
   `--start-stopped`, then LLDB attaches) and prints what that console
   outputs (`core_devices.dart`, `_launchAppCommand`). `OS_ACTIVITY_DT_MODE`
